@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #f8fafc;
+  color: #111827;
+}
+
+::selection {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+pre {
+  overflow-x: auto;
+}
+
+code {
+  font-feature-settings: "liga" 0;
+}
