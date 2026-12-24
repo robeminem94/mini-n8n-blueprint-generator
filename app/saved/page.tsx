@@ -15,13 +15,19 @@ export default function SavedBlueprintsPage() {
   const [search, setSearch] = useState("");
   const [complexity, setComplexity] = useState<"All" | EstimatedComplexity>("All");
   const [triggerType, setTriggerType] = useState("All");
+  const [deleteFailed, setDeleteFailed] = useState(false);
 
   useEffect(() => {
     setItems(getSavedBlueprints());
   }, []);
 
   function handleDelete(id: string) {
-    deleteSavedBlueprint(id);
+    try {
+      deleteSavedBlueprint(id);
+      setDeleteFailed(false);
+    } catch {
+      setDeleteFailed(true);
+    }
     setItems(getSavedBlueprints());
   }
 
@@ -84,6 +90,12 @@ export default function SavedBlueprintsPage() {
           </label>
         </div>
       </section>
+
+      {deleteFailed ? (
+        <div role="alert" className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+          Could not delete this blueprint, because the browser blocked the change to local storage.
+        </div>
+      ) : null}
 
       {items.length === 0 ? (
         <EmptyState

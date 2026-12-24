@@ -3,7 +3,12 @@ import type { Blueprint, SavedBlueprint } from "./blueprintTypes";
 const STORAGE_KEY = "mini-n8n-blueprint-generator:saved-blueprints";
 
 function canUseStorage() {
-  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+  try {
+    return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+  } catch {
+    // Browsers that block site data throw when localStorage is accessed.
+    return false;
+  }
 }
 
 function createId() {
