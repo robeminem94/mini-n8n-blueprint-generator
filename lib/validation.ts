@@ -8,6 +8,16 @@ const requiredInputFields: Array<keyof BlueprintFormInput> = [
   "desiredEndResult",
 ];
 
+// Keeps the prompt, and with it the OpenAI cost per request, bounded.
+export const inputMaxLengths = {
+  workflowName: 200,
+  businessType: 200,
+  workflowDescription: 4000,
+  triggerSource: 200,
+  toolsCurrentlyUsed: 500,
+  desiredEndResult: 1000,
+} as const;
+
 const formDecisionValues = ["Yes", "No", "Not sure"] as const;
 const requestedComplexityValues = ["Simple", "Medium", "Advanced", "Not sure"] as const;
 const triggerTypes = ["Webhook", "Email", "Schedule", "Manual", "App Event", "Other"] as const;
@@ -39,6 +49,12 @@ export function validateBlueprintInput(input: unknown): ValidationResult<Bluepri
   for (const field of requiredInputFields) {
     if (!hasString(input, field)) {
       errors.push(`${field} is required.`);
+    }
+  }
+
+  for (const [field, maxLength] of Object.entries(inputMaxLengths)) {
+    if (String(input[field] ?? "").trim().length > maxLength) {
+      errors.push(`${field} must be at most ${maxLength} characters.`);
     }
   }
 
@@ -75,6 +91,31 @@ export function validateBlueprintInput(input: unknown): ValidationResult<Bluepri
       includeHumanApproval: includeHumanApproval as BlueprintFormInput["includeHumanApproval"],
       approximateComplexity: approximateComplexity as BlueprintFormInput["approximateComplexity"],
     },
+  };
+}
+
+function fillMissingText(items: unknown, keys: string[]): unknown {
+  if (!Array.isArray(items)) {
+    return items;
+  }
+
+  return items.map((item) =>
+    isRecord(item) ? { ...item, ...Object.fromEntries(keys.map((key) => [key, item[key] ?? ""])) } : item,
+  );
+}
+
+// The model sometimes returns null or leaves out text that does not apply, such as the input of a trigger node.
+export function normalizeBlueprint(value: unknown): unknown {
+  if (!isRecord(value)) {
+    return value;
+  }
+
+  return {
+    ...value,
+    nodes: fillMissingText(value.nodes, ["purpose", "input", "output", "configurationNotes"]),
+    connections: fillMissingText(value.connections, ["condition"]),
+    recommendedIntegrations: fillMissingText(value.recommendedIntegrations, ["reason", "alternative"]),
+    conditionalLogic: fillMissingText(value.conditionalLogic, ["truePath", "falsePath"]),
   };
 }
 
@@ -119,9 +160,15 @@ export function validateBlueprintStructure(value: unknown): ValidationResult<Blu
         return;
       }
 
-      for (const key of ["id", "name", "type", "purpose", "input", "output", "configurationNotes"]) {
+      for (const key of ["id", "name", "type"]) {
         if (!hasString(node, key)) {
           errors.push(`nodes[${index}].${key} must be a non-empty string.`);
+        }
+      }
+
+      for (const key of ["purpose", "input", "output", "configurationNotes"]) {
+        if (typeof node[key] !== "string") {
+          errors.push(`nodes[${index}].${key} must be a string.`);
         }
       }
     });

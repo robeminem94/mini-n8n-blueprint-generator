@@ -1,9 +1,12 @@
 import type { Blueprint, BlueprintFormInput } from "./blueprintTypes";
 import { getOpenAIClient } from "./openai";
-import { validateBlueprintStructure } from "./validation";
+import { normalizeBlueprint, validateBlueprintStructure } from "./validation";
 
 const disclaimer =
   "This is a conceptual n8n-style blueprint and may need manual configuration before it can run in production.";
+
+// Its message is written by this app and safe to show to the user.
+export class InvalidAiResponseError extends Error {}
 
 function extractJsonObject(content: string): unknown {
   const trimmed = content.trim();
@@ -120,6 +123,7 @@ export async function generateBlueprint(input: BlueprintFormInput): Promise<Blue
   const completion = await openai.chat.completions.create({
     model,
     temperature: 0.2,
+    max_completion_tokens: 8000,
     response_format: { type: "json_object" },
     messages: [
       { role: "system", content: buildSystemPrompt() },
@@ -130,20 +134,20 @@ export async function generateBlueprint(input: BlueprintFormInput): Promise<Blue
   const content = completion.choices[0]?.message?.content;
 
   if (!content) {
-    throw new Error("The AI response was empty.");
+    throw new InvalidAiResponseError("The AI response was empty.");
   }
 
   let parsed: unknown;
   try {
     parsed = extractJsonObject(content);
   } catch {
-    throw new Error("The AI response could not be parsed as valid JSON. Please retry.");
+    throw new InvalidAiResponseError("The AI response could not be parsed as valid JSON. Please retry.");
   }
 
-  const validation = validateBlueprintStructure(parsed);
+  const validation = validateBlueprintStructure(normalizeBlueprint(parsed));
 
   if (!validation.ok) {
-    throw new Error(`The AI response did not match the expected blueprint structure: ${validation.errors.join(" ")}`);
+    throw new InvalidAiResponseError(`The AI response did not match the expected blueprint structure: ${validation.errors.join(" ")}`);
   }
 
   return validation.data;
