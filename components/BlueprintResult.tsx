@@ -15,9 +15,13 @@ import TriggerCard from "./TriggerCard";
 type BlueprintResultProps = {
   blueprint: Blueprint;
   showSaveButton?: boolean;
+  onReset?: () => void;
 };
 
-export default function BlueprintResult({ blueprint, showSaveButton = true }: BlueprintResultProps) {
+const generateAnotherClassName =
+  "rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-brand-200 hover:text-brand-700";
+
+export default function BlueprintResult({ blueprint, showSaveButton = true, onReset }: BlueprintResultProps) {
   const fullJson = JSON.stringify(blueprint, null, 2);
   const checklist = blueprint.implementationChecklist.map((item, index) => `${index + 1}. ${item}`).join("\n");
 
@@ -34,19 +38,22 @@ export default function BlueprintResult({ blueprint, showSaveButton = true }: Bl
             <CopyButton text={checklist} label="Copy implementation checklist" />
             <CopyButton text={blueprint.humanReadableExplanation} label="Copy client explanation" />
             {showSaveButton ? <SaveButton blueprint={blueprint} /> : null}
-            <Link
-              href="/generate"
-              className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-brand-200 hover:text-brand-700"
-            >
-              Generate another blueprint
-            </Link>
+            {onReset ? (
+              <button type="button" onClick={onReset} className={generateAnotherClassName}>
+                Generate another blueprint
+              </button>
+            ) : (
+              <Link href="/generate" className={generateAnotherClassName}>
+                Generate another blueprint
+              </Link>
+            )}
           </div>
         </div>
       </section>
 
       <BlueprintSummaryCard blueprint={blueprint} />
 
-      <div className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <TriggerCard blueprint={blueprint} />
         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">Client explanation</p>
@@ -58,12 +65,12 @@ export default function BlueprintResult({ blueprint, showSaveButton = true }: Bl
       <NodeList nodes={blueprint.nodes} />
       <ConnectionList connections={blueprint.connections} />
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Checklist title="Step-by-step automation logic" eyebrow="Workflow logic" items={blueprint.workflowLogic} />
         <Checklist title="Implementation checklist" eyebrow="Build checklist" items={blueprint.implementationChecklist} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">Conditional logic</p>
           <h2 className="mt-2 text-xl font-semibold text-slate-950">Decision points</h2>
