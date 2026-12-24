@@ -12,6 +12,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Only a line such as "Closes ClickUp: 869deweb4" (or the task URL) in the PR body
+      # selects the task, so a task that is merely mentioned is left alone.
       - name: Extract ClickUp Task ID from PR body
         id: extract
         env:
@@ -19,30 +21,37 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: |
-          BODY=$(gh pr view $PR_NUMBER --repo $REPO --json body --jq '.body')
-          echo "PR body: $BODY"
+          BODY=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json body --jq '.body')
 
-          # Pattern 1: ClickUp Task ID like 869deweb4 in PR body
-          TASK_ID=$(echo "$BODY" | grep -oP '869de[a-z0-9]+' | head -1)
+          TASK_ID=$(echo "$BODY" | grep -oiP '\bcloses clickup:\s*(https://app\.clickup\.com/t/)?+\K(?=[a-z]*[0-9])[a-z0-9]++(?![/:_-])' | head -1)
 
-          # Pattern 2: clickup.com/t/XXXXX
           if [ -z "$TASK_ID" ]; then
-            TASK_ID=$(echo "$BODY" | grep -oP 'clickup\.com/t/\K[a-z0-9]+' | head -1)
+            echo "::warning::No ClickUp task updated. Add 'Closes ClickUp: <task id>' to the PR body to close a task on merge."
           fi
 
-          echo "task_id=$TASK_ID" >> $GITHUB_OUTPUT
+          echo "task_id=$TASK_ID" >> "$GITHUB_OUTPUT"
 
       - name: Update ClickUp task to complete
         if: steps.extract.outputs.task_id != ''
         env:
           CLICKUP_TOKEN: ${{ secrets.CLICKUP_API_TOKEN }}
           TASK_ID: ${{ steps.extract.outputs.task_id }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          RESPONSE=$(curl -s -X PUT "https://api.clickup.com/api/v2/task/$TASK_ID" \
-            -H "Authorization: $CLICKUP_TOKEN" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "status": "complete",
-              "description": "PR #${{ github.event.pull_request.number }} merged. Task auto-completed by GitHub Actions."
-            }')
-          echo "Response: $RESPONSE"
+          # The response holds the full task and this log is public, so only the HTTP status is shown.
+          clickup() {
+            local status
+            status=$(curl -sS -o /dev/null -w '%{http_code}' -X "$1" "https://api.clickup.com/api/v2/task/$TASK_ID$2" \
+              -H "Authorization: $CLICKUP_TOKEN" \
+              -H "Content-Type: application/json" \
+              -d "$3")
+            echo "$1 task$2: HTTP $status"
+
+            if [[ "$status" != 2* ]]; then
+              echo "::error::ClickUp request failed with HTTP $status."
+              exit 1
+            fi
+          }
+
+          clickup PUT "" '{"status": "complete"}'
+          clickup POST "/comment" "{\"comment_text\": \"PR #$PR_NUMBER merged. Task auto-completed by GitHub Actions.\", \"notify_all\": false}"
