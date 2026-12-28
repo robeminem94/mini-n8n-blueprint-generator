@@ -45,6 +45,17 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 Generate
               </Link>
             </nav>
+            <nav aria-label="Pages" className="flex justify-between gap-1 px-4 pb-3 sm:px-6 md:hidden">
+              {navItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="rounded-full px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-950"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
           </header>
           <main className="flex-1">{children}</main>
           <footer className="border-t border-slate-200 bg-white">

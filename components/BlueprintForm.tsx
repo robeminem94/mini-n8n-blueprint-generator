@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import type { BlueprintFormInput } from "@/lib/blueprintTypes";
 import { emptyBlueprintInput, workflowTemplates } from "@/lib/examples";
+import { inputMaxLengths } from "@/lib/validation";
 
 type BlueprintFormProps = {
   onSubmit: (input: BlueprintFormInput) => void;
@@ -84,6 +85,7 @@ export default function BlueprintForm({ onSubmit, isLoading }: BlueprintFormProp
             <span className="text-sm font-semibold text-slate-800">Workflow name</span>
             <input
               value={form.workflowName}
+              maxLength={inputMaxLengths.workflowName}
               onChange={(event) => update("workflowName", event.target.value)}
               placeholder="New lead intake automation"
               className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
@@ -94,6 +96,7 @@ export default function BlueprintForm({ onSubmit, isLoading }: BlueprintFormProp
             <span className="text-sm font-semibold text-slate-800">Business type</span>
             <input
               value={form.businessType}
+              maxLength={inputMaxLengths.businessType}
               onChange={(event) => update("businessType", event.target.value)}
               placeholder="AI automation agency"
               className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
@@ -104,6 +107,7 @@ export default function BlueprintForm({ onSubmit, isLoading }: BlueprintFormProp
             <span className="text-sm font-semibold text-slate-800">Workflow description</span>
             <textarea
               value={form.workflowDescription}
+              maxLength={inputMaxLengths.workflowDescription}
               onChange={(event) => update("workflowDescription", event.target.value)}
               rows={6}
               placeholder="When someone fills in a contact form, check if the customer already exists in the CRM..."
@@ -130,6 +134,7 @@ export default function BlueprintForm({ onSubmit, isLoading }: BlueprintFormProp
             <span className="text-sm font-semibold text-slate-800">Tools currently used</span>
             <input
               value={form.toolsCurrentlyUsed}
+              maxLength={inputMaxLengths.toolsCurrentlyUsed}
               onChange={(event) => update("toolsCurrentlyUsed", event.target.value)}
               placeholder={toolSuggestions}
               className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
@@ -140,6 +145,7 @@ export default function BlueprintForm({ onSubmit, isLoading }: BlueprintFormProp
             <span className="text-sm font-semibold text-slate-800">Desired end result</span>
             <textarea
               value={form.desiredEndResult}
+              maxLength={inputMaxLengths.desiredEndResult}
               onChange={(event) => update("desiredEndResult", event.target.value)}
               rows={3}
               placeholder="The lead is stored in the CRM, receives a confirmation email, and sales gets notified."

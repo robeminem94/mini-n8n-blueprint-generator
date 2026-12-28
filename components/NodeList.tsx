@@ -28,15 +28,15 @@ export default function NodeList({ nodes }: NodeListProps) {
             <dl className="mt-4 space-y-3 text-sm">
               <div>
                 <dt className="font-semibold text-slate-900">Input</dt>
-                <dd className="mt-1 text-slate-600">{node.input}</dd>
+                <dd className="mt-1 text-slate-600">{node.input || "Not specified"}</dd>
               </div>
               <div>
                 <dt className="font-semibold text-slate-900">Output</dt>
-                <dd className="mt-1 text-slate-600">{node.output}</dd>
+                <dd className="mt-1 text-slate-600">{node.output || "Not specified"}</dd>
               </div>
               <div>
                 <dt className="font-semibold text-slate-900">Configuration notes</dt>
-                <dd className="mt-1 text-slate-600">{node.configurationNotes}</dd>
+                <dd className="mt-1 text-slate-600">{node.configurationNotes || "Not specified"}</dd>
               </div>
             </dl>
           </article>

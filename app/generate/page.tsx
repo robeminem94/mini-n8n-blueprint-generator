@@ -15,6 +15,7 @@ export default function GeneratePage() {
   const [blueprint, setBlueprint] = useState<Blueprint | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [formKey, setFormKey] = useState(0);
 
   async function handleGenerate(input: BlueprintFormInput) {
     setIsLoading(true);
@@ -28,7 +29,12 @@ export default function GeneratePage() {
         body: JSON.stringify(input),
       });
 
-      const data = (await response.json()) as GenerateResponse;
+      // A host or proxy can answer with an HTML error page instead of JSON.
+      const data = (await response.json().catch(() => null)) as GenerateResponse | null;
+
+      if (!data) {
+        throw new Error("Blueprint generation failed. Please retry.");
+      }
 
       if (!response.ok || !("blueprint" in data)) {
         const details = "details" in data && data.details ? ` ${data.details.join(" ")}` : "";
@@ -46,6 +52,12 @@ export default function GeneratePage() {
     }
   }
 
+  function handleReset() {
+    setBlueprint(null);
+    setFormKey((current) => current + 1);
+    window.scrollTo({ top: 0 });
+  }
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <PageHeader
@@ -54,8 +66,8 @@ export default function GeneratePage() {
         description="Describe a business process, select the tools involved, and generate a structured automation plan with nodes, connections, risks, and implementation steps."
       />
 
-      <div className="grid gap-8 xl:grid-cols-[0.95fr_1.05fr] xl:items-start">
-        <BlueprintForm onSubmit={handleGenerate} isLoading={isLoading} />
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] xl:items-start">
+        <BlueprintForm key={formKey} onSubmit={handleGenerate} isLoading={isLoading} />
 
         <div className="space-y-6">
           {isLoading ? (
@@ -85,7 +97,7 @@ export default function GeneratePage() {
             />
           ) : null}
 
-          {blueprint ? <BlueprintResult blueprint={blueprint} /> : null}
+          {blueprint ? <BlueprintResult blueprint={blueprint} onReset={handleReset} /> : null}
         </div>
       </div>
     </div>

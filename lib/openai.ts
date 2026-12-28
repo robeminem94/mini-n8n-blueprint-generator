@@ -7,5 +7,6 @@ export function getOpenAIClient() {
     throw new Error("OPENAI_API_KEY is not configured.");
   }
 
-  return new OpenAI({ apiKey });
+  // Stay below the route's maxDuration of 60 seconds. A retry would not fit in the remaining time.
+  return new OpenAI({ apiKey, timeout: 50_000, maxRetries: 0 });
 }

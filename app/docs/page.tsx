@@ -69,7 +69,7 @@ export default function DocsPage() {
           </p>
         </section>
 
-        <section className="grid gap-6 lg:grid-cols-2">
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-2xl font-semibold text-slate-950">What a conceptual n8n blueprint is</h2>
             <p className="mt-4 leading-7 text-slate-600">
@@ -108,7 +108,7 @@ export default function DocsPage() {
           </ol>
         </section>
 
-        <section className="grid gap-6 lg:grid-cols-2">
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-2xl font-semibold text-slate-950">Example input</h2>
             <pre className="mt-5 max-h-[520px] overflow-auto rounded-2xl bg-slate-950 p-5 text-sm leading-6 text-slate-100">
